@@ -21,7 +21,7 @@ BEBE = {
     "f": {"ele": "ela", "Ele": "Ela", "o": "a", "nene": "nenenzinha", "Nene": "Nenenzinha", "dele": "dela"},
     "m": {"ele": "ele", "Ele": "Ele", "o": "o", "nene": "nenenzinho", "Nene": "Nenenzinho", "dele": "dele"},
 }
-MED = {"a": {"dr": "doutora", "Dr": "Doutora"}, "o": {"dr": "doutor", "Dr": "Doutor"}}
+MED = {"a": {"dr": "doutora", "Dr": "Doutora", "odr": "a"}, "o": {"dr": "doutor", "Dr": "Doutor", "odr": "o"}}
 CHAVES_BEBE = set(BEBE["f"].keys())
 CHAVES_MED = set(MED["a"].keys())
 
