@@ -1,0 +1,60 @@
+name: Publicar jogo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar gerador de voz
+        run: pip install edge-tts
+
+      - name: Reaproveitar vozes já geradas
+        uses: actions/cache@v4
+        with:
+          path: site/voz
+          key: voz-${{ hashFiles('falas.json', 'scripts/gerar_vozes.py') }}
+          restore-keys: voz-
+
+      - name: Gerar narrações neurais
+        run: python scripts/gerar_vozes.py
+
+      - name: Montar site
+        run: |
+          cp index.html falas.json site/
+          cp -r js site/
+          [ -d img ] && cp -r img site/ || true
+          touch site/.nojekyll
+          ls site | head
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

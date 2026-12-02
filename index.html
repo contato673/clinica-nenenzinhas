@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffd3e6">
+<title>Clínica das Nenenzinhas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carinhoso, brincalhão, para criança pequena — pouco texto, muita voz e som
+   IDEA: um quarto de hospital de brinquedo, com berços e prateleira de remedinhos
+   PICTURE: os bebês desenhados por código (SVG procedural) são o jogo inteiro
+   COLOUR and TYPE: rosa-chiclete dominante, azul-bebê de apoio, amarelo-estrela de acento; Fredoka arredondada
+   LAYOUT: topo fino, sala de espera, 4 berços 2x2, consulta em tela cheia */
+:root{color-scheme:light;--rosa:#ff7eb3;--rosa2:#ffd3e6;--rosa3:#fff0f6;--azul:#6cc4ff;--azul2:#dff2ff;--amarelo:#ffd24a;--verde:#5fd38d;--roxo:#a88bff;--ink:#5b3a57;--branco:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation}
+body{font:600 16px/1.3 Fredoka,"Nunito",ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--rosa3)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.oculto{display:none!important}
+#app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 20% 10%,#fff 0 2px,transparent 3px) 0 0/34px 34px,linear-gradient(#ffe3ef,#e3f3ff);padding-bottom:env(safe-area-inset-bottom)}
+.topo{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--rosa);color:#fff;box-shadow:0 4px 0 #e85f98}
+.doc-tag{font-size:26px;flex:none}
+.pill{background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;font-size:16px;white-space:nowrap;box-shadow:0 3px 0 #0001}
+#diaTag{font-size:14px}
+.espaco{flex:1}
+.ico{width:44px;height:44px;border-radius:14px;background:#fff3;font-size:22px;flex:none}
+.ico:active{transform:scale(.9)}
+.sala{display:flex;align-items:center;gap:8px;margin:10px 10px 0;padding:6px 10px;background:#fff;border-radius:22px;min-height:84px;box-shadow:0 4px 0 #f3b9d3}
+.porta{width:52px;height:70px;border-radius:26px 26px 6px 6px;background:linear-gradient(#ffc56b,#f2a24a);position:relative;flex:none;box-shadow:inset 0 -6px 0 #d98a35}
+.porta::after{content:"";position:absolute;right:9px;top:38px;width:8px;height:8px;border-radius:50%;background:#fff6}
+.fila{display:flex;gap:6px;align-items:center;overflow:hidden;flex:1}
+.fila .mini{width:58px;height:66px;flex:none;animation:entra .5s ease-out}
+.fila .msg{font-size:14px;opacity:.75;padding-left:4px}
+@keyframes entra{from{transform:translateX(-40px);opacity:0}}
+.bercos{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding:10px;min-height:0}
+.berco{position:relative;background:#fff;border-radius:26px;display:flex;flex-direction:column;align-items:center;padding:8px 8px 10px;box-shadow:0 5px 0 #f0b6cf;overflow:hidden;min-height:0}
+.berco::before{content:"";position:absolute;left:8px;right:8px;bottom:34px;height:22%;border-radius:0 0 18px 18px;background:repeating-linear-gradient(90deg,transparent 0 18px,#ffd3e6cc 18px 24px);border-bottom:8px solid #ffd3e6;pointer-events:none;z-index:2}
+.berco:active{transform:scale(.97)}
+.berco .bb{flex:1;width:100%;min-height:0;display:flex;justify-content:center;position:relative;z-index:1}
+.berco .bb svg{height:100%;width:auto;max-width:100%}
+.berco .nome{font-size:15px;background:var(--azul2);border-radius:99px;padding:2px 10px;z-index:3}
+.berco .balao{position:absolute;top:6px;right:6px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--amarelo);display:grid;place-items:center;font-size:24px;z-index:4;animation:bal 1.6s ease-in-out infinite}
+@keyframes bal{50%{transform:translateY(-4px)}}
+.vida{display:flex;align-items:center;gap:5px;width:90%;z-index:3;margin-top:4px}
+.trilho{flex:1;height:12px;border-radius:99px;background:#f4e4ec;overflow:hidden}
+.enche{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--verde),#9be7b5);transition:background .3s}
+.enche.baixa{background:linear-gradient(90deg,#ff6b81,#ff9aa9)}
+.pronto{z-index:3;font-size:13px;color:#2e9e62;margin-top:4px}
+.berco.vazio{background:#ffffff8c;box-shadow:inset 0 0 0 3px #fff;justify-content:center}
+.berco.vazio::before{opacity:.5}
+.livre{font-size:15px;opacity:.6;text-align:center;z-index:3}
+.livre b{font-size:34px;display:block}
+.berco.chora{animation:treme .35s infinite}
+.berco.feliz{box-shadow:0 5px 0 #9fe3bb,0 0 0 4px var(--verde)}
+@keyframes treme{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.bebe-svg{overflow:visible}
+.bebe-svg .corpo{animation:respira 2.4s ease-in-out infinite;transform-origin:100px 220px}
+@keyframes respira{50%{transform:scale(1.025,.985)}}
+.bebe-svg .lagrima,.bebe-svg .suor{animation:cai 1s linear infinite;transform-box:fill-box}
+.bebe-svg .l2{animation-delay:.5s}
+@keyframes cai{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
+.bebe-svg .pingo{animation:pingo 1.6s ease-in infinite;transform-box:fill-box}
+@keyframes pingo{0%{transform:translateY(0) scaleY(.6)}70%{transform:translateY(6px) scaleY(1.2);opacity:1}100%{transform:translateY(14px);opacity:0}}
+.bebe-svg .puff{animation:puff 1.3s ease-out infinite;transform-box:fill-box;transform-origin:left bottom}
+@keyframes puff{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-8px) scale(1.1)}}
+.bebe-svg .zzz{animation:zz 2s ease-in-out infinite;transform-box:fill-box}
+.bebe-svg .z2{animation-delay:1s}
+@keyframes zz{0%{opacity:0;transform:translate(0,6px)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
+.bebe-svg .pisca{animation:pisca .5s steps(2) infinite}
+@keyframes pisca{50%{opacity:.2}}
+.bebe-svg .gira{animation:gira 2s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* consulta */
+.tela{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column}
+#consulta{background:linear-gradient(#dff2ff 0 55%,#ffe3ef 55%);padding-bottom:env(safe-area-inset-bottom)}
+.c-topo{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--azul);color:#fff;box-shadow:0 4px 0 #49a6e6}
+.c-topo #cNome{flex:1;font-size:20px;text-align:center}
+.voltar{width:48px;height:44px;border-radius:14px;background:#fff3;font-size:22px}
+.palco{flex:1;position:relative;min-height:0;display:flex;justify-content:center;align-items:flex-end;padding-top:14px}
+.palco::before{content:"";position:absolute;left:8%;right:8%;bottom:6px;height:26%;border-radius:50%;background:radial-gradient(#fff 0 45%,#ffc4dd 46% 100%);box-shadow:0 8px 0 #f3a7c7}
+.bebeG{position:relative;height:96%;max-width:80%;display:flex;justify-content:center;z-index:1}
+.bebeG svg{height:100%;width:auto}
+.bebeG.nao{animation:nao .5s}
+@keyframes nao{20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+.bebeG.pula{animation:pula .6s}
+@keyframes pula{40%{transform:translateY(-22px) scale(1.04)}}
+.balaoG{position:absolute;top:10px;left:10px;z-index:3;background:#fff;border-radius:22px 22px 22px 6px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 #0001,0 0 0 3px var(--amarelo);font-size:18px;max-width:60%}
+.balaoG .ic{font-size:34px}
+.docG{position:absolute;right:6px;bottom:4px;font-size:64px;z-index:2;filter:drop-shadow(0 4px 0 #0002)}
+.acoes{background:#fff;border-radius:28px 28px 0 0;padding:12px 12px 14px;box-shadow:0 -4px 0 #f3b9d3;max-height:52%;overflow-y:auto}
+.rotulo{font-size:14px;opacity:.7;margin:2px 4px 6px}
+.prateleira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.med{background:var(--rosa3);border-radius:18px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 #f3c6da;min-height:96px}
+.med svg{width:58px;height:66px}
+.med span{font-size:12px;line-height:1.1;text-align:center}
+.med:active{transform:translateY(3px);box-shadow:0 1px 0 #f3c6da}
+.med.nao{animation:nao .5s;background:#ffe1e1}
+.med.usado{opacity:.35}
+.med.dica{animation:dica 1s ease-in-out infinite;background:#fff7d1;box-shadow:0 0 0 4px var(--amarelo),0 4px 0 #e9bd2f}
+@keyframes dica{50%{transform:scale(1.08)}}
+.grande{display:block;width:100%;min-height:64px;border-radius:22px;font-size:24px;background:var(--rosa);color:#fff;box-shadow:0 6px 0 #e05b95;margin-top:8px}
+.grande:active{transform:translateY(4px);box-shadow:0 2px 0 #e05b95}
+.grande.azul{background:var(--azul);box-shadow:0 6px 0 #3d9ad8}
+.grande.verde{background:var(--verde);box-shadow:0 6px 0 #34a868}
+.dicaTxt{text-align:center;font-size:18px;margin:4px 0}
+.esteto{position:absolute;font-size:70px;left:50%;top:45%;z-index:5;animation:esteto 1.3s ease-in-out}
+@keyframes esteto{0%{transform:translate(-120%,-60%) rotate(-20deg)}35%{transform:translate(10%,-10%) rotate(10deg)}70%{transform:translate(-60%,20%) rotate(-10deg)}100%{transform:translate(-20%,-40%)}}
+.voando{position:fixed;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;font-size:46px;display:grid;place-items:center;z-index:60;pointer-events:none}
+
+/* início */
+#inicio{background:linear-gradient(160deg,#ffd3e6,#dff2ff);overflow-y:auto;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 18px 24px}
+.ini-box{width:100%;max-width:420px;text-align:center}
+.ini-bebe{height:min(30vh,240px);display:flex;justify-content:center}
+.ini-bebe svg{height:100%;width:auto}
+h1{margin:4px 0 10px;font-size:clamp(32px,9vw,46px);line-height:1.02;color:#e8508f;text-wrap:balance;text-shadow:0 3px 0 #fff}
+h1 span{color:#3a9ee0}
+.ini-box p{margin:6px 0}
+.avatares{display:flex;justify-content:center;gap:8px;margin:6px 0 10px}
+.av{width:68px;height:68px;border-radius:20px;background:#fff;font-size:42px;box-shadow:0 4px 0 #f0b6cf}
+.av.sel{box-shadow:0 0 0 4px var(--rosa),0 4px 0 #e05b95;transform:translateY(-3px)}
+#nomeMed{width:100%;font:600 18px Fredoka,system-ui,sans-serif;color:var(--ink);padding:12px 16px;border-radius:18px;border:3px solid #fff;background:#ffffffb0;text-align:center;-webkit-user-select:text;user-select:text}
+#nomeMed:focus{outline:none;border-color:var(--rosa)}
+.vozRow{display:flex;gap:8px;margin-top:10px}
+#selVoz{flex:1;min-width:0;font:600 15px Fredoka,system-ui,sans-serif;color:var(--ink);padding:10px 12px;border-radius:16px;border:3px solid #fff;background:#ffffffb0;min-height:48px}
+#bTestaVoz{background:var(--azul);color:#fff;border-radius:16px;padding:0 14px;min-height:48px;box-shadow:0 4px 0 #3d9ad8;white-space:nowrap}
+.vozSelo{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:14px;font-size:14px;background:#fff7d1;box-shadow:0 0 0 2px var(--amarelo)}
+.vozSelo.boa{background:#e3f8ea;box-shadow:0 0 0 2px var(--verde)}
+.passos{text-align:left;font-size:15px;line-height:1.4;padding-left:20px;margin:6px 0 10px}
+.link{margin-top:14px;font-size:14px;opacity:.6;text-decoration:underline;min-height:44px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:40;background:#5b3a5766;display:grid;place-items:center;padding:16px}
+.cartao{background:#fff;border-radius:28px;padding:20px 18px;width:100%;max-width:400px;text-align:center;box-shadow:0 8px 0 #f3b9d3;animation:pop .35s ease-out;max-height:90dvh;overflow-y:auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.cartao h2{margin:0 0 6px;font-size:30px;color:#e8508f}
+.cartao .big{font-size:56px}
+.novo{display:flex;align-items:center;gap:10px;background:var(--azul2);border-radius:18px;padding:8px 12px;margin:10px 0;text-align:left}
+.novo svg{width:52px;height:60px;flex:none}
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.fig{background:var(--rosa3);border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;font-size:12px}
+.fig .fe{font-size:30px}
+.fig.trancada{opacity:.45}
+.conf{display:flex;gap:8px}.conf .grande{font-size:18px}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-20px);background:#fff;padding:10px 18px;border-radius:99px;box-shadow:0 4px 0 #f3b9d3,0 0 0 3px var(--amarelo);z-index:50;opacity:0;transition:.3s;font-size:16px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
+/* casinha */
+#casa{background:#fff0f6;padding-bottom:env(safe-area-inset-bottom)}
+.k-topo{background:var(--verde);box-shadow:0 4px 0 #34a868}
+.k-topo #kNome{flex:1;font-size:20px;text-align:center}
+.k-topo .pill{font-size:14px}
+.quarto{flex:1;position:relative;min-height:0;overflow:hidden;background:linear-gradient(#ffe7c2 0 62%,#f2c08f 62%);display:flex;justify-content:center;align-items:flex-end}
+.quarto::before{content:"";position:absolute;inset:0 0 38% 0;background:radial-gradient(circle,#ffffff80 0 3px,transparent 4px) 0 0/28px 28px}
+.janela{position:absolute;left:6%;top:8%;width:26%;max-width:130px;aspect-ratio:1;border-radius:18px;border:7px solid #fff;background:linear-gradient(#8fd4ff,#d6f0ff);overflow:hidden;box-shadow:0 4px 0 #0001}
+.janela.noite{background:linear-gradient(#2b2d6b,#5a4b9a)}
+.janela::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}
+.astro{position:absolute;right:16%;top:16%;width:34%;aspect-ratio:1;border-radius:50%;background:#ffd24a;box-shadow:0 0 18px #ffd24a}
+.janela.noite .astro{background:#fff6d1;box-shadow:0 0 14px #fff6d1;-webkit-mask:radial-gradient(circle at 70% 35%,transparent 38%,#000 40%);mask:radial-gradient(circle at 70% 35%,transparent 38%,#000 40%)}
+.estante{position:absolute;right:6%;top:14%;display:flex;gap:6px;align-items:flex-end;padding:0 6px 6px;border-bottom:7px solid #d9a066}
+.estante span{width:16px;border-radius:5px 5px 0 0;background:var(--rosa)}
+.estante span:nth-child(1){height:34px}.estante span:nth-child(2){height:26px;background:var(--azul)}.estante span:nth-child(3){height:40px;background:var(--amarelo)}
+.tapete{position:absolute;left:12%;right:12%;bottom:4%;height:18%;border-radius:50%;background:radial-gradient(#fff 0 30%,#c9b3ff 31% 55%,#a88bff 56%);opacity:.9}
+.kBebe{position:relative;height:78%;z-index:2;margin-bottom:5%}
+.kBebe svg{height:100%;width:auto}
+.kBebe.pula{animation:pula .6s}.kBebe.nao{animation:nao .5s}
+.kBebe.balanca{animation:balanca 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes balanca{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.kBalao{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:#fff;border-radius:99px;padding:6px 16px;font-size:18px;box-shadow:0 4px 0 #0001,0 0 0 3px var(--amarelo);white-space:nowrap}
+.escuro{position:absolute;inset:0;background:#1d1747b8;opacity:0;pointer-events:none;transition:opacity 1s;z-index:4}
+.escuro.on{opacity:1}
+.barras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 10px;background:#fff}
+.bar{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:20px}
+.bar .trilho{flex:none;width:100%;height:10px}
+.bar.baixo{animation:dica 1s ease-in-out infinite}
+.kAcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 10px 12px;background:#fff}
+.kA{background:var(--rosa3);border-radius:18px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 0 #f3c6da;line-height:1}
+.kA small{font-size:13px;margin-top:3px}
+.kA:active{transform:translateY(3px);box-shadow:0 1px 0 #f3c6da}
+.kA.alerta{background:#fff7d1;box-shadow:0 0 0 3px var(--amarelo),0 4px 0 #e9bd2f}
+.kA:disabled{opacity:.4}
+.kRem{position:absolute;left:0;right:0;bottom:0;z-index:8;background:#fff;border-radius:28px 28px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 0 #f3b9d3;animation:sobe .3s ease-out}
+@keyframes sobe{from{transform:translateY(100%)}}
+.prevBebe{height:200px;display:flex;justify-content:center}.prevBebe svg{height:100%;width:auto}
+.gen{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.gen button{min-height:44px;padding:0 14px;border-radius:14px;background:var(--rosa3);box-shadow:0 3px 0 #f3c6da}
+.gen button.sel{background:var(--rosa);color:#fff;box-shadow:0 3px 0 #e05b95}
+@media (min-width:700px){.bercos{max-width:760px;margin:0 auto;width:100%}.sala{max-width:740px;margin:10px auto 0;width:calc(100% - 20px)}.acoes{max-width:760px;margin:0 auto;width:100%}}
+@media (prefers-reduced-motion:reduce){.bebe-svg .corpo,.berco .balao{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topo">
+    <div class="doc-tag" id="docTag">👩🏽‍⚕️</div>
+    <div class="pill" id="estrelas">⭐ 0</div>
+    <div class="pill" id="diaTag">Dia 1 · 0/4</div>
+    <div class="espaco"></div>
+    <button class="ico" id="bAlbum" aria-label="Álbum">📒</button>
+    <button class="ico" id="bSom" aria-label="Som">🔊</button>
+    <button class="ico" id="bCasa" aria-label="Início">🏠</button>
+  </header>
+  <section class="sala"><div class="porta"></div><div class="fila" id="fila"></div></section>
+  <main class="bercos" id="bercos"></main>
+</div>
+
+<div id="consulta" class="tela oculto">
+  <div class="c-topo"><button class="voltar" id="cVoltar" aria-label="Voltar">⬅</button><div id="cNome"></div><button class="ico" id="cFalar" aria-label="Ouvir de novo">🔊</button></div>
+  <div class="palco" id="palco"><div class="balaoG" id="cBalao"></div><div class="bebeG" id="cBebe"></div><div class="docG" id="cDoc"></div></div>
+  <div class="acoes" id="cAcoes"></div>
+</div>
+
+<div id="casa" class="tela oculto">
+  <div class="c-topo k-topo"><button class="voltar" id="kVoltar" aria-label="Voltar">⬅</button><div id="kNome"></div><div class="pill" id="kNivel">💗 Nv 1</div></div>
+  <div class="quarto" id="quarto">
+    <div class="janela" id="janela"><div class="astro" id="astro"></div></div>
+    <div class="estante"><span></span><span></span><span></span></div>
+    <div class="kBalao" id="kBalao"></div>
+    <div class="tapete"></div>
+    <div class="kBebe" id="kBebe"></div>
+    <div class="escuro" id="escuro"></div>
+  </div>
+  <div class="barras" id="barras"></div>
+  <div class="kAcoes" id="kAcoes"></div>
+  <div class="kRem oculto" id="kRem"></div>
+</div>
+
+<div id="inicio" class="tela">
+  <div class="ini-box">
+    <div class="ini-bebe" id="iniBebe"></div>
+    <h1>Clínica das<br><span>Nenenzinhas</span></h1>
+    <p>Escolha seu médico:</p>
+    <div class="avatares" id="avatares"></div>
+    <input id="nomeMed" maxlength="14" placeholder="Seu nome (opcional)" autocomplete="off">
+    <div class="vozRow"><select id="selVoz" aria-label="Voz da narradora"><option>Carregando vozes…</option></select><button id="bTestaVoz" aria-label="Testar voz">▶ Ouvir</button></div>
+    <button class="vozSelo" id="vozSelo">Verificando voz…</button>
+    <button class="grande" id="bComecar">Começar 🏥</button>
+    <button class="grande verde" id="bCasinha">🏠 Modo Casinha</button>
+    <button class="link" id="bReset">Recomeçar do Dia 1</button>
+  </div>
+</div>
+
+<div id="modal" class="modal oculto"><div class="cartao" id="mCartao"></div></div>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const store={get(k,d){try{const v=localStorage.getItem('clinica_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('clinica_'+k,JSON.stringify(v))}catch(e){}},limpa(){try{['estrelas','dia','album','medico'].forEach(k=>localStorage.removeItem('clinica_'+k))}catch(e){}}};
+
+/* ===== dados ===== */
+const ORDEM=['febre','tosse','dodoi','barriga','nariz','pintinhas','ouvido','dente'];
+const S={
+  febre:{nome:'Febre',icon:'🌡️',rem:'gotas',fala:b=>pick([`Olha só, ${b.ele} está bem quentinh${b.o}. Acho que é febre.`,`Nossa, que testinha quente! ${b.Ele} está com febre.`,`Sente só… ${b.nome} está pelando. É febre!`])},
+  tosse:{nome:'Tosse',icon:'😮‍💨',rem:'xarope',fala:b=>pick([`Escuta só essa tosse. ${b.Ele} está tossindo bastante.`,`Coitadinh${b.o}… está tossindo bastante.`,`Essa tosse não para, coitadinh${b.o}.`])},
+  dodoi:{nome:'Dodói',icon:'🤕',rem:'curativo',fala:b=>pick([`Olha aqui na testa… ${b.ele} bateu a cabecinha e fez um dodói.`,`Ai, que galinho! ${b.nome} caiu e se machucou.`])},
+  barriga:{nome:'Dor de barriga',icon:'🤢',rem:'cha',fala:b=>pick([`A barriguinha está fazendo barulho. ${b.Ele} está com dor de barriga.`,`${b.nome} está com a barriguinha doendo, tadinh${b.o}.`])},
+  nariz:{nome:'Nariz escorrendo',icon:'🤧',rem:'soro',fala:b=>pick([`Olha esse narizinho… está escorrendo!`,`O nariz d${b.o} ${b.nome} está todo entupido.`])},
+  pintinhas:{nome:'Pintinhas',icon:'🔴',rem:'pomada',fala:b=>pick([`Nossa, quanta pintinha! E coça muito.`,`${b.nome} está chei${b.o} de bolinhas vermelhas que coçam.`])},
+  ouvido:{nome:'Dor de ouvido',icon:'👂',rem:'gotaOuvido',fala:b=>pick([`${b.Ele} fica pondo a mãozinha na orelha… é dor de ouvido!`,`Ai, o ouvidinho está doendo.`])},
+  dente:{nome:'Dentinho',icon:'🦷',rem:'mordedor',fala:b=>pick([`Olha, um dentinho está nascendo! Por isso ${b.ele} está chorosinh${b.o}.`,`A bochecha está inchadinha… é dentinho nascendo.`])}
+};
+const N={
+  fome:{nome:'Fominha',icon:'🍼',rem:'mamadeira',fala:b=>pick([`Agora ${b.ele} está com fominha!`,`Ouvi um ronquinho na barriga… ${b.ele} quer comer!`])},
+  sono:{nome:'Soninho',icon:'😴',rem:'ninar',fala:b=>pick([`Agora bateu um soninho…`,`Olha o bocejo! ${b.Ele} está com sono.`])},
+  manha:{nome:'Quer colo',icon:'🤗',rem:'carinho',fala:b=>pick([`Agora ${b.ele} só quer um colinho.`,`${b.Ele} está manhos${b.o}… quer carinho!`])}
+};
+const REM={
+  gotas:{nome:'Remédio da Febre',cor:'#ff6f7f',icon:'🌡️',forma:'frasco'},
+  xarope:{nome:'Xarope da Tosse',cor:'#a88bff',icon:'🥄',forma:'frasco'},
+  curativo:{nome:'Curativo',cor:'#f3c79a',icon:'🩹',forma:'band'},
+  cha:{nome:'Chazinho da Barriga',cor:'#5fd38d',icon:'🍃',forma:'xicara'},
+  soro:{nome:'Soro do Nariz',cor:'#6cc4ff',icon:'👃',forma:'spray'},
+  pomada:{nome:'Pomada',cor:'#3fcfc0',icon:'✨',forma:'tubo'},
+  gotaOuvido:{nome:'Gotinha do Ouvido',cor:'#ffa94d',icon:'👂',forma:'frasco'},
+  mordedor:{nome:'Mordedor Gelado',cor:'#8fd8ff',icon:'🧊',forma:'anel'},
+  mamadeira:{nome:'Mamadeira',cor:'#ffd24a',icon:'🍼',forma:'cuidado',cuidado:true},
+  ninar:{nome:'Ninar',cor:'#a88bff',icon:'🌙',forma:'cuidado',cuidado:true},
+  carinho:{nome:'Carinho',cor:'#ff7eb3',icon:'💗',forma:'cuidado',cuidado:true}
+};
+const PELES=[['#ffe3cc','#f2c4a3'],['#f5cfa6','#e0ab80'],['#d9a074','#bf8456'],['#a86f48','#8a5636'],['#76482c','#5c3620']];
+const CABELOS=['#3b2a20','#6b4226','#e7b958','#c0562f','#1d1d1d'];
+const ROUPAS=['#ffb3d1','#a8d8ff','#c9b3ff','#b6f0c4','#ffe08a','#ffc2a1'];
+const NOMES_F=['Lili','Bia','Nina','Malu','Duda','Lulu','Mel','Cacau','Juju','Babi','Lara','Isa','Tetê','Pituca','Zazá','Belinha','Clarinha','Sofi','Manu','Aninha'];
+const NOMES_M=['Theo','Davi','Gugu','Pedrinho','Bento','Léo','Joca','Tito'];
+const AVATARES=[{e:'👩🏻‍⚕️',t:'Doutora'},{e:'👩🏽‍⚕️',t:'Doutora'},{e:'👩🏿‍⚕️',t:'Doutora'},{e:'👨🏽‍⚕️',t:'Doutor'}];
+
+/* ===== estado ===== */
+const G={estrelas:store.get('estrelas',0),dia:store.get('dia',1),album:store.get('album',{}),medico:store.get('medico',null),som:store.get('som',true),
+  berco:[null,null,null,null],fila:[],gerados:0,curadosHoje:0,prox:1,proxMover:0,atual:null,rodando:false,pausa:true,iniciado:false,ocupado:false,ultChoro:0,id:0};
+const liberados=(d=G.dia)=>Math.min(ORDEM.length,2+d);
+const meta=()=>Math.min(3+G.dia,10);
+const intervalo=()=>G.gerados<2?2.5:Math.max(6,15-G.dia*1.5);
+const decaimento=()=>0.8+G.dia*0.2;
+const artMed=()=>(G.medico||AVATARES[1]).t==='Doutor'?'o doutor':'a doutora';
+const titulo=()=>{const m=G.medico||AVATARES[1];return (m.t+' '+(m.nome||'')).trim()};
+
+function novoBebe(){
+  const g=Math.random()<0.7?'f':'m';
+  const lib=ORDEM.slice(0,liberados());
+  const novo=lib[lib.length-1];
+  const sint=(G.dia>1&&Math.random()<0.35)?novo:pick(lib);
+  const estilos=g==='f'?['tufo','franja','chuquinhas','cachinhos','careca']:['tufo','franja','cachinhos','careca'];
+  return {id:++G.id,g,nome:pick(g==='f'?NOMES_F:NOMES_M),Ele:g==='f'?'Ela':'Ele',ele:g==='f'?'ela':'ele',o:g==='f'?'a':'o',nene:g==='f'?'nenenzinha':'nenenzinho',
+    pele:Math.floor(Math.random()*PELES.length),cabelo:Math.floor(Math.random()*CABELOS.length),roupa:Math.floor(Math.random()*ROUPAS.length),
+    estilo:pick(estilos),laco:g==='f'&&Math.random()<0.6,chupeta:Math.random()<0.5,
+    sint,saude:100,examinado:false,erros:0,fase:'doente',need:null,bonus:false,chorando:false};
+}
+
+/* ===== desenho dos bebês (SVG procedural) ===== */
+function humor(b){
+  if(b.fase==='curado')return 'feliz';
+  if(b.fase==='cuidar')return b.need==='sono'?'sono':b.need==='manha'?'choro':'normal';
+  return b.saude<35?'choro':'doente';
+}
+function cabeloSVG(b,c){
+  switch(b.estilo){
+    case 'tufo':return `<path d="M96 46 Q90 20 114 26 Q100 30 106 44 Z" fill="${c}"/>`;
+    case 'franja':return `<path d="M38 100 Q36 40 100 40 Q164 40 162 100 Q156 72 134 64 Q124 78 104 70 Q86 80 72 66 Q50 74 38 100Z" fill="${c}"/>`;
+    case 'chuquinhas':return `<circle cx="40" cy="62" r="20" fill="${c}"/><circle cx="160" cy="62" r="20" fill="${c}"/><circle cx="54" cy="72" r="5" fill="#ff6fa5"/><circle cx="146" cy="72" r="5" fill="#ff6fa5"/><path d="M44 88 Q50 44 100 42 Q150 44 156 88 Q140 62 100 60 Q60 62 44 88Z" fill="${c}"/>`;
+    case 'cachinhos':{let o='';for(let a=200;a<=340;a+=20){const r=a*Math.PI/180;o+=`<circle cx="${(100+60*Math.cos(r)).toFixed(1)}" cy="${(106+60*Math.sin(r)).toFixed(1)}" r="15" fill="${c}"/>`}return o}
+    default:return `<path d="M96 44 q6 -14 16 -4 q-6 8 -10 0" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  }
+}
+function babySVG(b,op={}){
+  const m=op.mood||humor(b),[pele,pele2]=PELES[b.pele],cab=CABELOS[b.cabelo],roupa=ROUPAS[b.roupa];
+  const s=b.fase==='doente'?b.sint:null,need=b.fase==='cuidar'?b.need:null;
+  const esc='#3a2a35',boca='#b83a52';
+  let o=`<svg viewBox="0 0 200 240" class="bebe-svg" xmlns="http://www.w3.org/2000/svg"><g class="corpo">`;
+  o+=`<ellipse cx="100" cy="208" rx="60" ry="36" fill="${roupa}"/><path d="M78 176 Q100 190 122 176" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="100" cy="202" r="4" fill="#fff" opacity=".85"/><circle cx="100" cy="218" r="4" fill="#fff" opacity=".85"/>`;
+  if(s==='barriga')o+=`<path class="gira" d="M100 206 m-10 0 a10 10 0 1 1 10 10 a6 6 0 1 1 -6 -6" stroke="#3f9e5f" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  o+=`<circle cx="44" cy="200" r="15" fill="${pele}"/><circle cx="156" cy="200" r="15" fill="${pele}"/>`;
+  if(s==='pintinhas')o+=`<circle cx="40" cy="196" r="3.5" fill="#ff5a6a"/><circle cx="160" cy="204" r="3.5" fill="#ff5a6a"/>`;
+  o+=`<circle cx="38" cy="112" r="14" fill="${pele}"/><circle cx="162" cy="112" r="14" fill="${s==='ouvido'?'#ff8a8a':pele}"/><circle cx="38" cy="112" r="6" fill="${pele2}"/><circle cx="162" cy="112" r="6" fill="${s==='ouvido'?'#ff4d62':pele2}"/>`;
+  o+=`<circle cx="100" cy="106" r="64" fill="${pele}"/><ellipse cx="78" cy="70" rx="18" ry="10" fill="#fff" opacity=".25"/>`;
+  if(s==='febre')o+=`<circle cx="100" cy="106" r="64" fill="#ff3b3b" opacity=".2"/>`;
+  if(s==='barriga')o+=`<circle cx="100" cy="106" r="64" fill="#53c46f" opacity=".22"/>`;
+  const br=s==='febre'?14:10,bc=s==='febre'?'#ff5c74':'#ff9fb3',bo=s==='febre'?.85:.55;
+  o+=`<circle cx="62" cy="130" r="${br}" fill="${bc}" opacity="${bo}"/><circle cx="138" cy="130" r="${br}" fill="${bc}" opacity="${bo}"/>`;
+  if(s==='dente')o+=`<ellipse cx="140" cy="132" rx="20" ry="17" fill="#ff8f8f" opacity=".75"/>`;
+  // olhos
+  if(m==='feliz')o+=`<path d="M68 110 Q78 98 88 110 M112 110 Q122 98 132 110" stroke="${esc}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  else if(m==='sono')o+=`<path d="M68 108 Q78 116 88 108 M112 108 Q122 116 132 108" stroke="${esc}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  else if(m==='choro')o+=`<path d="M68 102 L86 109 L68 116 M132 102 L114 109 L132 116" stroke="${esc}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path class="lagrima" d="M74 120 q-6 10 0 14 q6 -4 0 -14z" fill="#6cc4ff"/><path class="lagrima l2" d="M126 120 q-6 10 0 14 q6 -4 0 -14z" fill="#6cc4ff"/>`;
+  else{
+    o+=`<ellipse cx="78" cy="108" rx="8" ry="10" fill="${esc}"/><ellipse cx="122" cy="108" rx="8" ry="10" fill="${esc}"/><circle cx="81" cy="104" r="3" fill="#fff"/><circle cx="125" cy="104" r="3" fill="#fff"/>`;
+    if(m==='doente')o+=`<path d="M66 95 L88 89 M112 89 L134 95" stroke="${esc}" stroke-width="4" stroke-linecap="round"/><path d="M69 103 Q78 97 87 103 L87 99 L69 99Z M113 103 Q122 97 131 103 L131 99 L113 99Z" fill="${pele}"/>`;
+  }
+  o+=`<ellipse cx="100" cy="124" rx="6" ry="4.5" fill="${pele2}"/>`;
+  // boca
+  if(b.chupeta&&(m==='feliz'||m==='sono'))o+=`<ellipse cx="100" cy="146" rx="15" ry="11" fill="${roupa}" stroke="#fff" stroke-width="3"/><circle cx="100" cy="146" r="4" fill="#fff"/>`;
+  else if(m==='feliz')o+=`<path d="M84 138 Q100 158 116 138 Z" fill="#d8586c"/><path d="M92 147 Q100 152 108 147" stroke="#ff9aae" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  else if(m==='choro')o+=`<ellipse cx="100" cy="146" rx="15" ry="12" fill="${boca}"/><ellipse cx="100" cy="152" rx="8" ry="4" fill="#ff8fa3"/>`;
+  else if(m==='sono')o+=`<circle cx="100" cy="145" r="4" fill="${boca}"/>`;
+  else if(m==='doente')o+=`<path d="M88 147 Q100 138 112 147" stroke="${boca}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  else o+=`<path d="M90 142 Q100 149 110 142" stroke="${boca}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  o+=cabeloSVG(b,cab);
+  if(b.laco)o+=`<g transform="translate(142 50) rotate(20)"><path d="M0 0 L-18 -11 L-18 11Z" fill="#ff6fa5"/><path d="M0 0 L18 -11 L18 11Z" fill="#ff6fa5"/><circle r="6" fill="#ff3d8b"/></g>`;
+  // sintomas
+  if(s==='febre')o+=`<g transform="rotate(-35 104 146)"><rect x="100" y="146" width="9" height="46" rx="4.5" fill="#fff" stroke="#c9c9d6" stroke-width="2"/><rect x="102.5" y="158" width="4" height="28" rx="2" fill="#ff4d4d"/><circle cx="104.5" cy="192" r="7" fill="#ff4d4d"/></g><path class="suor" d="M146 60 q-7 11 0 15 q7 -4 0 -15z" fill="#9fd8ff"/><path class="suor l2" d="M58 66 q-6 9 0 12 q6 -3 0 -12z" fill="#9fd8ff"/>`;
+  if(s==='tosse')o+=`<g class="puff"><circle cx="146" cy="152" r="8" fill="#f1f1fb" stroke="#cfd3e6" stroke-width="2"/><circle cx="162" cy="142" r="11" fill="#f1f1fb" stroke="#cfd3e6" stroke-width="2"/><circle cx="182" cy="128" r="14" fill="#f1f1fb" stroke="#cfd3e6" stroke-width="2"/></g>`;
+  if(s==='nariz')o+=`<path d="M102 127 v7" stroke="#8fd96a" stroke-width="5" stroke-linecap="round"/><path class="pingo" d="M102 132 q-4 8 0 12 q4 -4 0 -12z" fill="#8fd96a"/>`;
+  if(b.sint==='dodoi'){
+    if(s==='dodoi')o+=`<circle cx="76" cy="62" r="13" fill="#ff7a8a"/><circle cx="76" cy="62" r="6" fill="#e04a62"/><path d="M64 44 l-4 -6 M76 42 v-7 M88 44 l4 -6" stroke="#ff5a6a" stroke-width="3" stroke-linecap="round"/>`;
+    else o+=`<g transform="rotate(25 76 62)"><rect x="54" y="54" width="44" height="16" rx="8" fill="#f3c79a"/><rect x="68" y="54" width="16" height="16" rx="3" fill="#fbe3c8"/><circle cx="60" cy="62" r="1.5" fill="#d9a777"/><circle cx="92" cy="62" r="1.5" fill="#d9a777"/></g>`;
+  }
+  if(s==='pintinhas')[[70,82],[90,70],[130,86],[60,112],[146,106],[86,132],[118,130],[112,74],[74,150],[128,152],[100,96]].forEach(([x,y])=>o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#ff5a6a"/>`);
+  if(s==='ouvido')o+=`<path class="pisca" d="M176 92 l10 -6 l-4 10 l10 -5" stroke="#ff4d6a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(s==='dente')o+=`<g transform="translate(166 150)"><path d="M-9 -10 Q0 -14 9 -10 Q12 0 7 12 Q4 14 2 6 Q0 2 -2 6 Q-4 14 -7 12 Q-12 0 -9 -10Z" fill="#fff" stroke="#d5d5e5" stroke-width="2"/></g>`;
+  if(need==='fome')o+=`<circle cx="156" cy="62" r="5" fill="#fff" stroke="#e2d6df" stroke-width="2"/><circle cx="172" cy="40" r="22" fill="#fff" stroke="#e2d6df" stroke-width="2"/><g transform="translate(172 40) rotate(-20)"><rect x="-6" y="-14" width="12" height="7" rx="3" fill="#ff9ac4"/><rect x="-8" y="-8" width="16" height="22" rx="5" fill="#fff" stroke="#9fd0ff" stroke-width="2.5"/><rect x="-6" y="2" width="12" height="10" rx="3" fill="#f4f0e6"/></g>`;
+  if(need==='sono')o+=`<text class="zzz" x="146" y="54" font-size="26" fill="#7a6cff" font-family="Fredoka,sans-serif" font-weight="700">z</text><text class="zzz z2" x="166" y="36" font-size="20" fill="#7a6cff" font-family="Fredoka,sans-serif" font-weight="700">z</text>`;
+  if(op.sujo)[[66,90],[132,78],[120,140],[80,200],[130,214]].forEach(([x,y])=>o+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="#a07850" opacity=".55"/>`);
+  o+=`</g></svg>`;
+  return o;
+}
+function medSVG(k){
+  const r=REM[k],c=r.cor;
+  let g='';
+  const rotulo=(y)=>`<circle cx="40" cy="${y}" r="15" fill="#fff"/><text x="40" y="${y+6}" font-size="17" text-anchor="middle">${r.icon}</text>`;
+  if(r.forma==='frasco')g=`<rect x="29" y="6" width="22" height="13" rx="4" fill="#fff" stroke="${c}" stroke-width="3"/><rect x="33" y="18" width="14" height="10" fill="${c}" opacity=".6"/><rect x="14" y="27" width="52" height="66" rx="16" fill="${c}"/><rect x="20" y="33" width="8" height="40" rx="4" fill="#fff" opacity=".45"/>${rotulo(62)}`;
+  else if(r.forma==='spray')g=`<path d="M34 4 h10 v8 h8 v6 h-18z" fill="#fff" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="18" width="20" height="12" rx="3" fill="${c}" opacity=".6"/><rect x="16" y="29" width="48" height="64" rx="14" fill="${c}"/><rect x="22" y="35" width="8" height="40" rx="4" fill="#fff" opacity=".45"/>${rotulo(62)}`;
+  else if(r.forma==='band')g=`<g transform="rotate(-28 40 52)"><rect x="2" y="38" width="76" height="28" rx="14" fill="${c}"/><rect x="27" y="40" width="26" height="24" rx="5" fill="#fbe3c8"/>${[10,18,62,70].map(x=>`<circle cx="${x}" cy="52" r="2" fill="#d9a777"/>`).join('')}</g>`;
+  else if(r.forma==='xicara')g=`<path d="M30 10 q-6 8 0 16 M42 6 q-6 8 0 16" stroke="#cfd8e6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 46 a11 11 0 0 1 0 22" stroke="${c}" stroke-width="7" fill="none"/><path d="M12 36 h54 v24 a27 27 0 0 1 -54 0z" fill="${c}"/><ellipse cx="39" cy="36" rx="27" ry="6" fill="#bff0cf"/><ellipse cx="39" cy="92" rx="34" ry="6" fill="#e9dde5"/>${rotulo(60)}`;
+  else if(r.forma==='tubo')g=`<rect x="31" y="80" width="18" height="14" rx="3" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M14 10 h52 l-10 72 h-32z" fill="${c}"/><rect x="14" y="8" width="52" height="7" rx="2" fill="${c}" opacity=".7"/>${rotulo(44)}`;
+  else if(r.forma==='anel')g=`<circle cx="40" cy="52" r="28" stroke="${c}" stroke-width="15" fill="none"/><circle cx="40" cy="52" r="28" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="6 10" opacity=".8"/><text x="40" y="60" font-size="20" text-anchor="middle">${r.icon}</text>`;
+  else g=`<circle cx="40" cy="52" r="34" fill="${c}" opacity=".35"/><circle cx="40" cy="52" r="26" fill="#fff"/><text x="40" y="63" font-size="30" text-anchor="middle">${r.icon}</text>`;
+  return `<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+
+/* ===== som (sintetizado) e voz ===== */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tom(f,d,tipo='sine',v=.2,q=0,f2=null){
+  const c=ac();if(!c||!G.som)return;
+  const t=c.currentTime+q,o=c.createOscillator(),g=c.createGain();
+  o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);
+}
+const som={
+  acerto(){tom(660,.15,'triangle',.25);tom(880,.15,'triangle',.25,.12);tom(1320,.35,'triangle',.25,.24)},
+  erro(){tom(320,.18,'triangle',.22,0,240);tom(230,.28,'triangle',.22,.18,170);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},
+  campainha(){tom(988,.45,'sine',.22);tom(784,.7,'sine',.22,.38)},
+  choro(){tom(520,.45,'sawtooth',.05,0,430);tom(560,.6,'sawtooth',.05,.5,410)},
+  risada(){for(let i=0;i<6;i++)tom(880+(i%2)*220,.09,'sine',.16,i*.1,1150)},
+  pop(){tom(400,.09,'sine',.25,0,900)},
+  batida(){tom(95,.12,'sine',.5);tom(80,.14,'sine',.5,.16)},
+  estrela(){[784,988,1175,1568].forEach((f,i)=>tom(f,.2,'triangle',.18,i*.1))}
+};
+/* narradora: escolhe a voz mais natural do aparelho e fala frase por frase */
+const VOZ={lista:[],sel:store.get('voz',''),atual:null,fila:0};
+const TEM_VOZ='speechSynthesis' in window;
+function notaVoz(v){
+  const nm=(v.name||'').toLowerCase(),lg=(v.lang||'').toLowerCase().replace('_','-');
+  let n;if(lg.startsWith('pt-br'))n=50;else if(lg.startsWith('pt'))n=20;else return -1;
+  if(/natural|neural|online|premium|enhanced|aprimorad|melhorad/.test(nm))n+=45;
+  if(/google/.test(nm))n+=25;
+  if(/luciana|francisca|thalita|vit[oó]ria|camila|fernanda|leila|maria|helo[ií]sa|yara/.test(nm))n+=15;
+  if(/daniel|ant[oô]nio|ricardo|felipe|reed|eddy|rocko|sandy|shelley|flo|grandma|grandpa/.test(nm))n-=12;
+  if(/compact|eloquence|bad news|bells|bubbles|zarvox|whisper|jester|organ|trinoids|cellos|boing|albert|fred|junior|ralph|kathy|superstar|wobble/.test(nm))n-=80;
+  return n;
+}
+function carregaVoz(){
+  if(!TEM_VOZ)return;
+  try{
+    VOZ.lista=speechSynthesis.getVoices().map(v=>({v,n:notaVoz(v)})).filter(x=>x.n>-1).sort((a,b)=>b.n-a.n).map(x=>x.v);
+    VOZ.atual=VOZ.lista.find(v=>v.voiceURI===VOZ.sel)||VOZ.lista[0]||null;
+    renderVozes();
+  }catch(e){}
+}
+function limpaFala(t){return t.replace(/…\s*$/,'.').replace(/…/g,',').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/\s+/g,' ').trim()}
+function falar(t,op={}){
+  if(!G.som||!TEM_VOZ)return;
+  if(Array.isArray(t))t=pick(t);
+  t=limpaFala(t);if(!t)return;
+  try{
+    if(op.educado&&(speechSynthesis.speaking||speechSynthesis.pending))return;
+    speechSynthesis.cancel();
+    const meu=++VOZ.fila;
+    setTimeout(()=>{
+      if(meu!==VOZ.fila)return;
+      const u=new SpeechSynthesisUtterance(t);
+      u.lang=VOZ.atual?VOZ.atual.lang:'pt-BR';if(VOZ.atual)u.voice=VOZ.atual;
+      const bom=VOZ.atual&&notaVoz(VOZ.atual)>=90;
+      u.rate=op.rate||(bom?1:0.95);
+      u.pitch=bom?1:(op.tom?Math.min(op.tom,1.1):1.05);
+      u.volume=1;
+      speechSynthesis.speak(u);
+    },80);
+  }catch(e){}
+}
+function renderVozes(){
+  const s=document.getElementById('selVoz');if(!s)return;
+  const sel=document.getElementById('vozSelo');
+  if(sel){const boa=VOZ.atual&&notaVoz(VOZ.atual)>=90;sel.className='vozSelo'+(boa?' boa':'');sel.textContent=boa?'✓ Voz natural ativa':'⚠ Voz robótica? Toque aqui pra melhorar';}
+  if(!VOZ.lista.length){s.innerHTML='<option>Voz padrão do aparelho</option>';return}
+  s.innerHTML=VOZ.lista.slice(0,12).map(v=>`<option value="${v.voiceURI.replace(/"/g,'&quot;')}"${VOZ.atual===v?' selected':''}>${v.name.replace(/[<&]/g,'')}</option>`).join('');
+}
+if(TEM_VOZ){carregaVoz();setTimeout(carregaVoz,600);try{speechSynthesis.addEventListener('voiceschanged',carregaVoz)}catch(e){try{speechSynthesis.onvoiceschanged=carregaVoz}catch(e2){}}}
+
+/* ===== partículas ===== */
+const FX={p:[],init(){this.c=$('#fx');this.x=this.c.getContext('2d');this.rs();addEventListener('resize',()=>this.rs())},
+  rs(){this.d=window.devicePixelRatio||1;this.c.width=innerWidth*this.d;this.c.height=innerHeight*this.d},
+  burst(x,y,tipo,n=18){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=rnd(100,360);
+    this.p.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(tipo==='confete'?260:tipo==='coracao'?140:60),g:tipo==='bolha'?-260:tipo==='coracao'?-40:tipo==='brilho'?150:700,vida:rnd(.9,1.7),t:0,tipo,cor:pick(['#ff6fa5','#6cc4ff','#ffd24a','#5fd38d','#a88bff']),r:rnd(0,6),vr:rnd(-8,8),tam:rnd(16,28)})}},
+  up(dt){const x=this.x;if(!this.p.length&&!this.sujo)return;x.setTransform(this.d,0,0,this.d,0,0);x.clearRect(0,0,innerWidth,innerHeight);this.sujo=this.p.length>0;
+    for(let i=this.p.length-1;i>=0;i--){const p=this.p[i];p.t+=dt;if(p.t>p.vida){this.p.splice(i,1);continue}
+      p.vx*=.98;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;x.globalAlpha=Math.max(0,1-p.t/p.vida);
+      if(p.tipo==='confete'){x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.cor;x.fillRect(-6,-3.5,12,7);x.restore()}
+      else if(p.tipo==='bolha'){x.beginPath();x.arc(p.x,p.y,p.tam/2,0,7);x.fillStyle='#ffffff66';x.fill();x.lineWidth=2;x.strokeStyle='#8fd0ff';x.stroke();x.beginPath();x.arc(p.x-p.tam/6,p.y-p.tam/6,p.tam/9,0,7);x.fillStyle='#fff';x.fill()}
+      else{x.font=`${p.tam}px sans-serif`;x.textAlign='center';x.fillText(p.tipo==='coracao'?'💖':p.tipo==='estrela'?'⭐':'✨',p.x,p.y)}}
+    x.globalAlpha=1}};
+const centro=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
+
+/* ===== interface ===== */
+let toastT=0;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
+function salvar(){store.set('estrelas',G.estrelas);store.set('dia',G.dia);store.set('album',G.album);store.set('medico',G.medico);store.set('som',G.som)}
+function renderTopo(){
+  $('#docTag').textContent=(G.medico||AVATARES[1]).e;
+  $('#estrelas').textContent='⭐ '+G.estrelas;
+  $('#diaTag').textContent=`Dia ${G.dia} · ${G.curadosHoje}/${meta()}`;
+  $('#bSom').textContent=G.som?'🔊':'🔇';
+}
+function renderFila(){
+  const f=$('#fila');
+  let h=G.fila.map(b=>`<div class="mini">${babySVG(b)}</div>`).join('');
+  if(!G.fila.length)h=`<div class="msg">${G.gerados>=meta()?'✨ Últimos pacientes do dia!':'Mais nenês chegando…'}</div>`;
+  f.innerHTML=h;
+}
+function renderBerco(i){
+  const el=document.querySelector(`.berco[data-i="${i}"]`),b=G.berco[i];
+  if(!el)return;
+  if(!b){el.className='berco vazio';el.innerHTML='<div class="livre"><b>🛏️</b>Berço livre</div>';return}
+  el.className='berco'+(b.chorando&&b.fase!=='curado'?' chora':'')+(b.fase==='curado'?' feliz':'');
+  const bal=b.fase==='curado'?'👋':b.fase==='cuidar'?N[b.need].icon:b.examinado?S[b.sint].icon:'❓';
+  const rodape=b.fase==='curado'?`<div class="pronto">Pront${b.o} pra ir pra casa!</div>`:`<div class="vida"><span>❤️</span><div class="trilho"><div class="enche${b.saude<35?' baixa':''}" id="v${b.id}" style="width:${b.saude}%"></div></div></div>`;
+  el.innerHTML=`<div class="nome">${b.nome}</div><div class="balao">${bal}</div><div class="bb">${babySVG(b)}</div>${rodape}`;
+}
+function renderBercos(){for(let i=0;i<4;i++)renderBerco(i)}
+function montarBercos(){
+  const c=$('#bercos');c.innerHTML=[0,1,2,3].map(i=>`<div class="berco vazio" data-i="${i}"></div>`).join('');
+  c.querySelectorAll('.berco').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.i;if(G.berco[i])abrirConsulta(i);else{som.pop();toast('Esse berço está esperando um nenê!')}}));
+}
+
+/* ===== consulta ===== */
+const atualB=()=>G.atual===null?null:G.berco[G.atual];
+function abrirConsulta(i){
+  G.atual=i;G.ocupado=false;const b=G.berco[i];
+  $('#consulta').classList.remove('oculto');
+  renderConsulta();som.pop();
+  if(b.fase==='doente'&&!b.examinado)falar([`Oi, ${b.nome}! Vamos ver o que você tem?`,`Olá, pequen${b.o}! Deixa ${artMed()} te examinar.`,`Oi, ${b.nome}… não chora, viu? Vamos cuidar de você.`]);else falarAtual();
+}
+function fecharConsulta(){G.atual=null;G.ocupado=false;$('#consulta').classList.add('oculto');renderBercos()}
+function balao(b){
+  if(b.fase==='curado')return ['💖',`${cap(b.nene)} curadinh${b.o}!`];
+  if(b.fase==='cuidar')return [N[b.need].icon,N[b.need].nome];
+  if(!b.examinado)return ['❓','O que será?'];
+  return [S[b.sint].icon,S[b.sint].nome];
+}
+function renderBebeG(b){$('#cBebe').innerHTML=babySVG(b)}
+function renderConsulta(){
+  const b=atualB();if(!b){fecharConsulta();return}
+  $('#cNome').textContent=`${cap(b.nene)} ${b.nome}`;
+  const [ic,tx]=balao(b);
+  $('#cBalao').innerHTML=`<span class="ic">${ic}</span><span>${tx}</span>`;
+  $('#cDoc').textContent=(G.medico||AVATARES[1]).e;
+  renderBebeG(b);
+  const a=$('#cAcoes');
+  if(b.fase==='curado'){a.innerHTML=`<div class="dicaTxt">Toque n${b.o} ${b.nene} pra brincar!</div><button class="grande verde" id="bTchau">👋 Tchau, ${b.nome}!</button>`;$('#bTchau').onclick=tchau;return}
+  if(b.fase==='doente'&&!b.examinado){a.innerHTML=`<div class="dicaTxt">O que será que ${b.ele} tem?</div><button class="grande azul" id="bExam">🩺 Examinar</button>`;$('#bExam').onclick=examinar;return}
+  const meds=ORDEM.slice(0,liberados()).map(s=>S[s].rem);
+  const btn=k=>`<button class="med" data-k="${k}">${medSVG(k)}<span>${REM[k].nome}</span></button>`;
+  a.innerHTML=`<div class="rotulo">Remédios</div><div class="prateleira">${meds.map(btn).join('')}</div><div class="rotulo">Cuidados</div><div class="prateleira">${['mamadeira','ninar','carinho'].map(btn).join('')}</div>`;
+  a.querySelectorAll('.med').forEach(el=>el.addEventListener('click',()=>escolher(el.dataset.k,el)));
+  if(b.erros>=2)marcarDica(b);
+}
+function alvo(b){return b.fase==='doente'?S[b.sint].rem:N[b.need].rem}
+function marcarDica(b){const el=document.querySelector(`.med[data-k="${alvo(b)}"]`);if(el)el.classList.add('dica')}
+function falarAtual(){
+  const b=atualB();if(!b)return;
+  if(b.fase==='curado')falar([`${b.nome} está felizinh${b.o}!`,`Olha que sorrisão!`]);
+  else if(b.fase==='cuidar')falar(N[b.need].fala(b)+pick([' O que será que ajuda?',' Do que ${b.ele} precisa?'.replace('${b.ele}',b.ele)]));
+  else if(!b.examinado)falar(pick([`O que será que ${b.ele} tem?`,`Vamos descobrir o que é?`])+' Aperta em examinar!');
+  else falar(S[b.sint].fala(b)+pick([' Qual remédio vamos dar?',' Qual remedinho ajuda?',' Escolhe o remédio certinho!']));
+}
+function examinar(){
+  const b=atualB();if(!b||G.ocupado)return;G.ocupado=true;
+  const est=document.createElement('div');est.className='esteto';est.textContent='🩺';$('#palco').appendChild(est);
+  falar(['Deixa eu escutar o coraçãozinho…','Respira fundo… isso…','Agora, respira bem devagar.'],{rate:.9});som.batida();setTimeout(som.batida,600);
+  setTimeout(()=>{
+    est.remove();G.ocupado=false;if(atualB()!==b)return;
+    b.examinado=true;renderConsulta();renderBerco(G.atual);som.pop();
+    const c=centro($('#cBalao'));FX.burst(c.x,c.y,'brilho',10);falarAtual();
+  },1300);
+}
+function voar(btn,icone,cb){
+  const a=centro(btn),bb=$('#cBebe').getBoundingClientRect(),x1=bb.left+bb.width/2,y1=bb.top+bb.height*.6;
+  const d=document.createElement('div');d.className='voando';d.textContent=icone;document.body.appendChild(d);
+  const fim=()=>{d.remove();cb()};
+  try{const an=d.animate([{transform:`translate(${a.x}px,${a.y}px) scale(1)`},{transform:`translate(${(a.x+x1)/2}px,${Math.min(a.y,y1)-80}px) scale(1.5)`,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(1.2)`,offset:.85},{transform:`translate(${x1}px,${y1}px) scale(.2)`,opacity:0}],{duration:850,easing:'ease-in-out'});an.onfinish=fim}
+  catch(e){setTimeout(fim,300)}
+}
+function escolher(k,btn){
+  const b=atualB();if(!b||G.ocupado||b.fase==='curado')return;
+  if(k===alvo(b)){G.ocupado=true;som.pop();voar(btn,REM[k].icon,()=>{G.ocupado=false;if(atualB()===b)acertou(b)});return}
+  b.erros++;som.erro();
+  btn.classList.remove('nao');void btn.offsetWidth;btn.classList.add('nao');
+  const bg=$('#cBebe');bg.classList.remove('nao');void bg.offsetWidth;bg.classList.add('nao');
+  let t;
+  if(b.fase==='doente'&&REM[k].cuidado)t=pick([`Isso é gostoso, mas primeiro ${b.ele} precisa de remédio.`,`Calma! Primeiro o remedinho.`]);
+  else if(b.fase==='cuidar'&&!REM[k].cuidado)t=pick([`${b.Ele} já tomou o remédio! Agora precisa de um carinho diferente.`,`Remédio de novo, não! Agora é outra coisa.`]);
+  else t=pick(['Acho que não é esse.','Ops! Esse não ajuda. Tenta outro?','Quase! Vamos tentar mais um?','Esse não é o certinho… tenta de novo!']);
+  if(b.erros>=2){marcarDica(b);t+=pick([' Olha, aquele ali está brilhando!',' Uma dica: é aquele que está brilhando.'])}
+  falar(t);
+}
+function acertou(b){
+  const bg=$('#cBebe'),c=centro(bg);
+  if(b.fase==='doente'){
+    b.bonus=b.saude>60;b.saude=100;b.chorando=false;som.acerto();FX.burst(c.x,c.y-40,'brilho',16);
+    if(Math.random()<0.45){
+      b.fase='cuidar';b.need=pick(['fome','sono','manha']);b.erros=0;
+      renderConsulta();renderBerco(G.atual);
+      falar(pick([`Isso mesmo! ${b.nome} já está melhorando. `,`Muito bem! O remédio já fez efeito. `,`Acertou! `])+N[b.need].fala(b));
+    }else curar(b);
+  }else{som.acerto();curar(b)}
+}
+function curar(b){
+  b.fase='curado';const ganho=b.bonus?2:1;G.estrelas+=ganho;
+  G.album[b.sint]=(G.album[b.sint]||0)+1;salvar();
+  renderConsulta();renderBerco(G.atual);renderTopo();
+  const bg=$('#cBebe');bg.classList.remove('pula');void bg.offsetWidth;bg.classList.add('pula');
+  const c=centro(bg);FX.burst(c.x,c.y-60,'confete',40);FX.burst(c.x,c.y-40,'coracao',10);
+  setTimeout(som.risada,250);
+  falar([`Eba! ${b.nome} ficou curadinh${b.o}! Muito bem, ${titulo()}!`,`Olha só que sorriso! ${b.nome} está ${b.o==='a'?'boa':'bom'} de novo. Parabéns, ${titulo()}!`,`Conseguimos! ${b.nome} sarou. Você é demais, ${titulo()}!`],{tom:1.12});
+  toast(ganho>1?'⭐⭐ Super rápido! +2 estrelas':'⭐ +1 estrela');
+}
+function tchau(){
+  const i=G.atual,b=G.berco[i];if(!b)return;
+  G.berco[i]=null;G.curadosHoje++;
+  fecharConsulta();renderTopo();som.estrela();
+  toast(`A mamãe d${b.o} ${b.nome} veio buscar! 👋`);
+  const el=document.querySelector(`.berco[data-i="${i}"]`);if(el){const c=centro(el);FX.burst(c.x,c.y,'estrela',8)}
+  if(G.curadosHoje>=meta())setTimeout(fimDoDia,900);
+}
+
+/* ===== dias ===== */
+function modal(html,aoOk){$('#mCartao').innerHTML=html;$('#modal').classList.remove('oculto');const ok=$('#mOk');if(ok)ok.onclick=()=>{$('#modal').classList.add('oculto');aoOk&&aoOk()}}
+function fimDoDia(){
+  G.pausa=true;
+  const temNovo=liberados(G.dia+1)>liberados(G.dia),k=temNovo?S[ORDEM[liberados()]].rem:null;
+  const novo=temNovo?`<div class="novo">${medSVG(k)}<div><b>Remédio novo amanhã!</b><br>${REM[k].nome}</div></div>`:'';
+  modal(`<div class="big">🎉</div><h2>Dia ${G.dia} completo!</h2><p>Você cuidou de <b>${meta()}</b> nenenzinhos.<br>Você tem <b>⭐ ${G.estrelas}</b> estrelas!</p>${novo}<button class="grande" id="mOk">Próximo dia ▶</button>`,()=>{G.dia++;salvar();iniciarDia()});
+  const c={x:innerWidth/2,y:innerHeight/3};FX.burst(c.x,c.y,'confete',70);som.estrela();
+  falar(`Parabéns, ${titulo()}! Você cuidou de todos os nenezinhos de hoje.`+(temNovo?` E amanhã tem remédio novo na prateleira: ${REM[k].nome}!`:' Que dia lindo na clínica!'),{tom:1.12});
+}
+function iniciarDia(){
+  G.berco=[null,null,null,null];G.fila=[];G.gerados=0;G.curadosHoje=0;G.prox=0.6;G.proxMover=0;G.pausa=false;G.iniciado=true;
+  renderBercos();renderFila();renderTopo();
+  falar(G.dia===1?`Bom dia, ${titulo()}! Bem-vind${artMed()==='a doutora'?'a':'o'} à clínica. Os nenezinhos já vão chegar. Toca no berço pra cuidar deles!`:pick([`Bom dia, ${titulo()}! Hoje é o dia ${G.dia} na clínica. Vamos lá?`,`Dia ${G.dia}! A sala de espera já está enchendo, ${titulo()}.`]));
+}
+function abrirAlbum(){
+  const estavaPausado=G.pausa;G.pausa=true;som.pop();
+  const tot=Object.values(G.album).reduce((a,b)=>a+b,0);
+  modal(`<h2>📒 Meu Álbum</h2><p>Você já curou <b>${tot}</b> nenenzinhos!</p><div class="album">${ORDEM.map(s=>{const n=G.album[s]||0;return n?`<div class="fig"><div class="fe">${S[s].icon}</div><b>${S[s].nome}</b><small>${n}x</small></div>`:`<div class="fig trancada"><div class="fe">🔒</div><b>???</b></div>`}).join('')}</div><button class="grande" id="mOk">Fechar</button>`,()=>{G.pausa=estavaPausado});
+}
+
+/* ===== tela inicial ===== */
+let avSel=Math.max(0,AVATARES.findIndex(a=>G.medico&&a.e===G.medico.e));
+let bebeIni=novoBebe();bebeIni.fase='curado';
+function renderInicio(){
+  $('#iniBebe').innerHTML=babySVG(bebeIni);
+  $('#avatares').innerHTML=AVATARES.map((a,i)=>`<button class="av${i===avSel?' sel':''}" data-i="${i}">${a.e}</button>`).join('');
+  $('#avatares').querySelectorAll('.av').forEach(el=>el.onclick=()=>{avSel=+el.dataset.i;som.pop();renderInicio()});
+  if(G.medico&&!$('#nomeMed').value)$('#nomeMed').value=G.medico.nome||'';
+  $('#bComecar').textContent=G.iniciado?'Continuar ▶':(G.dia>1?`Começar o Dia ${G.dia} 🏥`:'Começar 🏥');
+}
+$('#iniBebe').addEventListener('click',()=>{ac();som.risada();bebeIni=novoBebe();bebeIni.fase='curado';renderInicio();const c=centro($('#iniBebe'));FX.burst(c.x,c.y,'coracao',8)});
+$('#bComecar').addEventListener('click',()=>{
+  ac();
+  G.medico={e:AVATARES[avSel].e,t:AVATARES[avSel].t,nome:$('#nomeMed').value.trim().slice(0,14)};salvar();
+  $('#inicio').classList.add('oculto');G.rodando=true;
+  if(G.iniciado){G.pausa=false;renderTopo();falar([`Que bom que você voltou, ${titulo()}!`,`Bem-vind${G.medico.t==='Doutora'?'a':'o'} de volta, ${titulo()}! Os nenês estavam esperando.`])}
+  else iniciarDia();
+});
+$('#selVoz').addEventListener('change',e=>{const v=VOZ.lista.find(x=>x.voiceURI===e.target.value);if(v){VOZ.atual=v;VOZ.sel=v.voiceURI;store.set('voz',v.voiceURI);falar('Oi! Eu vou contar o que os nenês estão sentindo.')}});
+$('#bTestaVoz').addEventListener('click',()=>{ac();if(!G.som){G.som=true;salvar();renderTopo()}carregaVoz();falar(['Oi! Eu sou a narradora da clínica. Vamos cuidar dos nenezinhos?','Olá! Hoje tem muito nenê precisando de carinho.'])});
+$('#vozSelo').addEventListener('click',()=>{
+  som.pop();
+  modal(`<h2>Voz mais natural</h2>
+  <p style="font-size:15px">O jogo usa as vozes instaladas no celular. As vozes <b>Aprimorada</b>, <b>Premium</b> ou <b>Natural</b> parecem uma pessoa de verdade. É só baixar uma vez:</p>
+  <p style="text-align:left;margin:8px 0 2px"><b>iPhone</b></p>
+  <ol class="passos"><li>Ajustes › Acessibilidade › Conteúdo Falado › Vozes</li><li>Português (Brasil) › <b>Luciana (Aprimorada)</b> ou <b>Premium</b> › baixar</li><li>Feche e abra o jogo de novo e escolha ela na lista</li></ol>
+  <p style="text-align:left;margin:8px 0 2px"><b>Android</b></p>
+  <ol class="passos"><li>Configurações › Acessibilidade › Conversão de texto em voz</li><li>Mecanismo: <b>Serviços de fala do Google</b></li><li>Idioma: Português (Brasil) › instalar dados de voz › escolher uma voz de qualidade alta</li><li>Abra o jogo pelo Chrome</li></ol>
+  <button class="grande" id="mOk">Entendi</button>`);
+});
+$('#bReset').addEventListener('click',()=>{
+  modal(`<h2>Recomeçar?</h2><p>As estrelas e o álbum voltam pro começo.</p><div class="conf"><button class="grande azul" id="mNao">Não</button><button class="grande" id="mOk">Sim</button></div>`,()=>{
+    store.limpa();G.estrelas=0;G.dia=1;G.album={};G.iniciado=false;renderTopo();renderInicio();toast('Tudo novinho! Dia 1 🌸')});
+  $('#mNao').onclick=()=>$('#modal').classList.add('oculto');
+});
+
+/* ===== botões ===== */
+$('#cVoltar').addEventListener('click',()=>{som.pop();fecharConsulta()});
+$('#cFalar').addEventListener('click',falarAtual);
+$('#cBebe').addEventListener('click',()=>{
+  const b=atualB();if(!b)return;const c=centro($('#cBebe'));
+  if(b.fase==='curado'){som.risada();FX.burst(c.x,c.y-30,'coracao',6);const bg=$('#cBebe');bg.classList.remove('pula');void bg.offsetWidth;bg.classList.add('pula')}
+  else{tom(500,.2,'sine',.15,0,380);falar(['Ai, ai!','Ui!','Dodói!'],{tom:1.3})}
+});
+$('#bAlbum').addEventListener('click',abrirAlbum);
+$('#bSom').addEventListener('click',()=>{G.som=!G.som;salvar();renderTopo();if(!G.som){try{speechSynthesis.cancel()}catch(e){}}else{ac();som.pop()}});
+$('#bCasa').addEventListener('click',()=>{G.pausa=true;try{speechSynthesis.cancel()}catch(e){}renderInicio();$('#inicio').classList.remove('oculto')});
+
+/* ===== laço principal ===== */
+let ultimo=performance.now();
+function laco(agora){
+  const dt=Math.min(.1,(agora-ultimo)/1000);ultimo=agora;
+  if(G.rodando&&!G.pausa){
+    G.prox-=dt;G.proxMover-=dt;
+    if(G.prox<=0&&G.gerados<meta()&&G.fila.length<3){G.fila.push(novoBebe());G.gerados++;G.prox=intervalo();renderFila();som.pop()}
+    const livre=G.berco.indexOf(null);
+    if(livre>=0&&G.fila.length&&G.proxMover<=0){
+      const b=G.fila.shift();G.berco[livre]=b;G.proxMover=1.4;renderBerco(livre);renderFila();som.campainha();
+      if(G.atual===null){falar([`Olha quem chegou: ${b.o} ${b.nome}!`,`${cap(b.o)} ${b.nome} acabou de chegar pra consulta.`,`Tem nenê novo na clínica! É ${b.o} ${b.nome}.`],{educado:G.curadosHoje+G.gerados>2});const el=document.querySelector(`.berco[data-i="${livre}"]`);if(el){const c=centro(el);FX.burst(c.x,c.y,'coracao',6)}}
+    }
+    let algumChora=false;
+    G.berco.forEach((b,i)=>{
+      if(!b||b.fase==='curado')return;
+      b.saude=Math.max(0,b.saude-decaimento()*(b.fase==='cuidar'?.5:1)*dt);
+      const ch=b.saude<35;
+      if(ch!==b.chorando){b.chorando=ch;renderBerco(i);if(G.atual===i&&!G.ocupado)renderBebeG(b)}
+      if(ch)algumChora=true;
+      const el=document.getElementById('v'+b.id);if(el)el.style.width=b.saude+'%';
+    });
+    if(algumChora&&G.atual===null&&agora-G.ultChoro>8000){G.ultChoro=agora;som.choro()}
+  }
+  FX.up(dt);
+  requestAnimationFrame(laco);
+}
+
+
+/* ===================== MODO CASINHA ===================== */
+const NEC=[
+  {k:'fome',icon:'🍼',taxa:1.2,txt:b=>`${b.nome} está com fominha!`},
+  {k:'sono',icon:'🌙',taxa:.8,txt:b=>`${b.nome} está com soninho…`},
+  {k:'banho',icon:'🛁',taxa:.6,txt:b=>`${b.nome} está precisando de um banho!`},
+  {k:'brincar',icon:'🧸',taxa:1,txt:b=>`${b.nome} quer brincar!`},
+  {k:'carinho',icon:'💗',taxa:1,txt:b=>`${b.nome} quer um colinho…`}
+];
+let K=store.get('casinha',null);
+const KS={timer:0,alegre:0,ultAviso:0,avisados:{},aberta:false};
+function salvaK(){if(K){K.t=Date.now();store.set('casinha',K)}}
+function bebeCasa(){const b=novoBebe();b.fase='curado';b.sint=null;return b}
+function aplicaTempoFora(){
+  const min=Math.min(8*60,(Date.now()-(K.t||Date.now()))/60000);
+  if(min<=0)return;
+  NEC.forEach(n=>{K.n[n.k]=Math.max(8,K.n[n.k]-n.taxa*min*.6)});
+  if(K.dorme&&Date.now()>K.dorme){K.dorme=0;K.n.sono=100}
+  if(!K.sint&&min>120&&Math.random()<.4)K.sint=pick(ORDEM);
+}
+const kNivel=()=>Math.floor(K.amor/100)+1;
+function kHumor(){
+  if(K.dorme)return 'sono';
+  if(Date.now()<KS.alegre)return 'feliz';
+  if(K.sint)return 'doente';
+  const mn=Math.min(...NEC.map(n=>K.n[n.k]));
+  if(mn<20)return 'choro';
+  if(K.n.sono<30)return 'sono';
+  return mn>60?'feliz':'normal';
+}
+function kBebeObj(){const b=Object.assign({},K.bebe);b.fase=K.sint?'doente':'curado';b.sint=K.sint||null;b.saude=100;return b}
+function renderKBebe(){
+  const m=kHumor();
+  $('#kBebe').innerHTML=babySVG(kBebeObj(),{mood:m==='doente'?null:m,sujo:K.n.banho<30&&!K.dorme});
+}
+function kUrgente(){
+  if(K.dorme)return '💤 Dormindo…';
+  if(K.sint)return `${S[K.sint].icon} ${S[K.sint].nome}`;
+  const n=NEC.slice().sort((a,b)=>K.n[a.k]-K.n[b.k])[0];
+  if(K.n[n.k]<40)return `${n.icon} ${({fome:'Fome!',sono:'Sono…',banho:'Banho!',brincar:'Brincar!',carinho:'Colo!'})[n.k]}`;
+  return '😊 Feliz!';
+}
+function renderK(){
+  if(!K)return;
+  $('#kNome').textContent=K.bebe.nome;
+  $('#kNivel').textContent=`💗 Nível ${kNivel()}`;
+  const hr=new Date().getHours();$('#janela').classList.toggle('noite',hr<6||hr>=18);
+  $('#kBalao').textContent=kUrgente();
+  $('#escuro').classList.toggle('on',!!K.dorme);
+  $('#kBebe').classList.toggle('balanca',!!K.dorme);
+  renderKBebe();renderBarras();renderKAcoes();
+}
+function renderBarras(){
+  $('#barras').innerHTML=NEC.map(n=>{const v=Math.round(K.n[n.k]);return `<div class="bar${v<25?' baixo':''}"><span>${n.icon}</span><div class="trilho"><div class="enche${v<35?' baixa':''}" id="kb-${n.k}" style="width:${v}%"></div></div></div>`}).join('');
+}
+function atualizaBarras(){NEC.forEach(n=>{const el=document.getElementById('kb-'+n.k);if(el){el.style.width=K.n[n.k]+'%';el.classList.toggle('baixa',K.n[n.k]<35);el.parentNode.parentNode.classList.toggle('baixo',K.n[n.k]<25)}})}
+const KACOES=[
+  {k:'mamar',icon:'🍼',nome:'Mamar'},{k:'banho',icon:'🛁',nome:'Banho'},{k:'brincar',icon:'🧸',nome:'Brincar'},
+  {k:'ninar',icon:'🌙',nome:'Ninar'},{k:'carinho',icon:'💗',nome:'Carinho'},{k:'remedio',icon:'💊',nome:'Remédio'}
+];
+function renderKAcoes(){
+  $('#kAcoes').innerHTML=KACOES.map(a=>{
+    let icon=a.icon,nome=a.nome,dis=false,al=false;
+    if(K.dorme){if(a.k==='ninar'){icon='☀️';nome='Acordar'}else dis=true}
+    if(a.k==='remedio'&&K.sint)al=true;
+    const mapa={mamar:'fome',banho:'banho',brincar:'brincar',ninar:'sono',carinho:'carinho'};
+    if(mapa[a.k]&&!K.dorme&&K.n[mapa[a.k]]<30)al=true;
+    return `<button class="kA${al?' alerta':''}" data-k="${a.k}"${dis?' disabled':''}>${icon}<small>${nome}</small></button>`;
+  }).join('');
+  $('#kAcoes').querySelectorAll('.kA').forEach(el=>el.addEventListener('click',()=>kAcao(el.dataset.k,el)));
+}
+function kAnima(cls){const bg=$('#kBebe');bg.classList.remove('pula','nao');void bg.offsetWidth;bg.classList.add(cls)}
+function kGanha(pts){
+  const antes=kNivel();K.amor+=pts;
+  if(kNivel()>antes){
+    K.bebe.roupa=(K.bebe.roupa+1)%ROUPAS.length;
+    const c=centro($('#kBebe'));FX.burst(c.x,c.y-60,'confete',50);som.estrela();
+    setTimeout(()=>{toast(`💗 Nível ${kNivel()}! Roupinha nova!`);falar(`Que legal! Nível ${kNivel()}! ${K.bebe.nome} ganhou uma roupinha nova!`,{tom:1.12})},700);
+  }
+}
+function cheio(t){som.erro();kAnima('nao');falar(t)}
+function kAcao(k,btn){
+  ac();const b=K.bebe,c=centro($('#kBebe'));
+  if(k==='remedio'){abrirKRem();return}
+  if(K.dorme&&k==='ninar'){K.dorme=0;KS.alegre=Date.now()+2500;som.estrela();falar(['Bom dia, flor do dia!',`Acordou! Bom dia, ${b.nome}!`]);renderK();salvaK();return}
+  if(k==='mamar'){
+    if(K.n.fome>88)return cheio([`${b.nome} está de barriguinha cheia!`,'Já mamou bastante! Agora não quer mais.']);
+    voarPara(btn,'🍼',$('#kBebe'));for(let i=0;i<5;i++)tom(220,.12,'sine',.12,.5+i*.22,180);
+    K.n.fome=Math.min(100,K.n.fome+40);KS.alegre=Date.now()+2500;kGanha(6);
+    setTimeout(()=>{FX.burst(c.x,c.y-20,'coracao',5);falar(['Que delícia de leitinho!','Mamou tudinho!'])},900);
+  }
+  else if(k==='banho'){
+    if(K.n.banho>88)return cheio(`${b.nome} já está cheirosinh${b.o}!`);
+    for(let i=0;i<4;i++)setTimeout(()=>FX.burst(c.x+rnd(-60,60),c.y+rnd(0,80),'bolha',10),i*300);
+    for(let i=0;i<8;i++)tom(rnd(600,1200),.06,'sine',.1,i*.12,rnd(300,500));
+    K.n.banho=100;KS.alegre=Date.now()+3000;kGanha(6);kAnima('pula');
+    falar(['Que banho gostoso!','Esfrega, esfrega… agora está cheirosinho!'.replace('cheirosinho','cheirosinh'+b.o)]);
+  }
+  else if(k==='brincar'){
+    if(K.sint)return cheio(`${b.Ele} está dodói… primeiro precisa de remédio.`);
+    if(K.n.sono<15)return cheio(`${b.Ele} está muito cansadinh${b.o} pra brincar. Que tal ninar?`);
+    K.n.brincar=Math.min(100,K.n.brincar+35);K.n.sono=Math.max(0,K.n.sono-5);K.n.fome=Math.max(0,K.n.fome-3);
+    KS.alegre=Date.now()+2500;kAnima('pula');som.risada();FX.burst(c.x,c.y-40,'estrela',8);kGanha(6);
+    falar(['Cadê? Achou!','Olha o chocalho!','Que divertido!','Vamos brincar mais?'],{tom:1.15});
+  }
+  else if(k==='carinho'){
+    K.n.carinho=Math.min(100,K.n.carinho+40);KS.alegre=Date.now()+2500;FX.burst(c.x,c.y-40,'coracao',12);som.risada();kGanha(5);
+    falar(['Que abraço gostoso!','Muitos beijinhos!',`${b.nome} ama você!`]);
+  }
+  else if(k==='ninar'){
+    if(K.n.sono>85)return cheio(`${b.nome} não está com sono agora. Vamos brincar?`);
+    K.dorme=Date.now()+40000;kGanha(6);cantigaNinar();falar('Hora de nanar, bem baixinho.',{rate:.85,tom:1});
+  }
+  salvaK();renderK();
+}
+function voarPara(btn,icone,alvoEl){
+  const a=centro(btn),bb=alvoEl.getBoundingClientRect(),x1=bb.left+bb.width/2,y1=bb.top+bb.height*.6;
+  const d=document.createElement('div');d.className='voando';d.textContent=icone;document.body.appendChild(d);
+  try{d.animate([{transform:`translate(${a.x}px,${a.y}px)`},{transform:`translate(${x1}px,${y1}px) scale(1.4)`,offset:.6},{transform:`translate(${x1}px,${y1}px) rotate(-30deg) scale(1.4)`,offset:.9},{transform:`translate(${x1}px,${y1}px) scale(.3)`,opacity:0}],{duration:1500,easing:'ease-in-out'}).onfinish=()=>d.remove()}catch(e){d.remove()}
+}
+function cantigaNinar(){
+  // Brilha, brilha, estrelinha (melodia tradicional)
+  const N2={C:523,D:587,E:659,F:698,G:784,A:880};
+  'C C G G A A G - F F E E D D C'.split(' ').forEach((n,i)=>{if(n!=='-')tom(N2[n],.5,'sine',.12,i*.45)});
+}
+function abrirKRem(){
+  som.pop();
+  const p=$('#kRem');p.classList.remove('oculto');
+  p.innerHTML=`<div class="rotulo">${K.sint?`${K.bebe.nome} está com ${S[K.sint].nome.toLowerCase()}. Qual remédio?`:'Caixinha de remédios'}</div><div class="prateleira">${ORDEM.map(s=>`<button class="med" data-k="${S[s].rem}">${medSVG(S[s].rem)}<span>${REM[S[s].rem].nome}</span></button>`).join('')}</div><button class="grande azul" id="kFechaRem">Fechar</button>`;
+  $('#kFechaRem').onclick=()=>p.classList.add('oculto');
+  p.querySelectorAll('.med').forEach(el=>el.addEventListener('click',()=>kRemedio(el.dataset.k,el)));
+  if(K.sint)falar(S[K.sint].fala(K.bebe)+' Qual remédio vamos dar?');
+  else falar(`${K.bebe.nome} não está dodói! Remédio só quando precisa, tá bom?`);
+}
+function kRemedio(k,el){
+  if(!K.sint){som.erro();falar(['Ela não está doente! Remédio só quando precisa.'.replace('Ela',K.bebe.Ele)]);return}
+  if(k!==S[K.sint].rem){K.errosRem=(K.errosRem||0)+1;som.erro();el.classList.remove('nao');void el.offsetWidth;el.classList.add('nao');kAnima('nao');
+    let t=pick(['Acho que não é esse.','Ops! Tenta outro?','Quase! Vamos tentar mais um?']);
+    if(K.errosRem>=2){const d=document.querySelector(`#kRem .med[data-k="${S[K.sint].rem}"]`);if(d)d.classList.add('dica');t+=' Olha, aquele ali está brilhando!'}
+    falar(t);return}
+  K.sint=null;K.errosRem=0;$('#kRem').classList.add('oculto');
+  voarPara(el,REM[k].icon,$('#kBebe'));
+  setTimeout(()=>{som.acerto();KS.alegre=Date.now()+3500;kGanha(20);const c=centro($('#kBebe'));FX.burst(c.x,c.y-50,'confete',40);setTimeout(som.risada,300);
+    falar([`Eba! ${K.bebe.nome} sarou! Você cuida muito bem del${K.bebe.o==='a'?'a':'e'}!`,`Prontinho! ${K.bebe.nome} está ${K.bebe.o==='a'?'boa':'bom'} de novo!`],{tom:1.12});salvaK();renderK()},1100);
+}
+function kTick(){
+  if(!KS.aberta||!K)return;
+  const dt=1/60; // minutos por segundo
+  const vel=4*(K.sint?1.3:1);
+  if(K.dorme){
+    K.n.sono=Math.min(100,K.n.sono+2.5);
+    NEC.forEach(n=>{if(n.k!=='sono')K.n[n.k]=Math.max(0,K.n[n.k]-n.taxa*dt*vel*.3)});
+    if(Date.now()>K.dorme){K.dorme=0;KS.alegre=Date.now()+2500;som.estrela();falar(['Acordou! Bom dia!',`Que soneca boa, ${K.bebe.nome}!`]);renderK()}
+  }else{
+    NEC.forEach(n=>{K.n[n.k]=Math.max(0,K.n[n.k]-n.taxa*dt*vel)});
+    const mn=Math.min(...NEC.map(n=>K.n[n.k]));
+    if(!K.sint&&Math.random()<(mn<30?1/150:1/500)){K.sint=pick(ORDEM);som.choro();falar(`Ai, ${K.bebe.nome} ficou dodói. Vamos ver na caixinha de remédios?`);renderK()}
+    const agora=Date.now();
+    if(agora-KS.ultAviso>20000){
+      const n=NEC.find(n=>K.n[n.k]<30&&!KS.avisados[n.k]);
+      if(n){KS.avisados[n.k]=1;KS.ultAviso=agora;falar(n.txt(K.bebe),{educado:true});renderK()}
+    }
+    NEC.forEach(n=>{if(K.n[n.k]>45)KS.avisados[n.k]=0});
+  }
+  atualizaBarras();
+  const m=kHumor();if(m!==KS.humorAnt){KS.humorAnt=m;renderK()}
+  $('#kBalao').textContent=kUrgente();
+  if(Math.random()<.1)salvaK();
+}
+function abrirCasa(){
+  ac();G.pausa=true;
+  if(!K){criarBebeCasa();return}
+  aplicaTempoFora();salvaK();
+  $('#inicio').classList.add('oculto');$('#casa').classList.remove('oculto');KS.aberta=true;KS.humorAnt=null;renderK();
+  clearInterval(KS.timer);KS.timer=setInterval(kTick,1000);
+  const urg=NEC.filter(n=>K.n[n.k]<35);
+  falar(K.sint?`Oi! ${K.bebe.nome} ficou dodói enquanto você estava fora…`:urg.length?`Oi! ${K.bebe.nome} estava com saudade. ${urg[0].txt(K.bebe)}`:[`Oi! ${K.bebe.nome} estava te esperando!`,`Olha quem chegou! ${K.bebe.nome} ficou feliz!`]);
+}
+function fecharCasa(){KS.aberta=false;clearInterval(KS.timer);salvaK();try{speechSynthesis.cancel()}catch(e){}$('#casa').classList.add('oculto');renderInicio();$('#inicio').classList.remove('oculto')}
+function criarBebeCasa(){
+  let b=bebeCasa();
+  const desenha=()=>{
+    modal(`<h2>${b.g==='f'?'Sua nenenzinha!':'Seu nenenzinho!'}</h2><div class="prevBebe">${babySVG(b)}</div>
+      <div class="gen"><button data-g="f" class="${b.g==='f'?'sel':''}">Menina</button><button data-g="m" class="${b.g==='m'?'sel':''}">Menino</button><button id="kOutro">🔄 Outro visual</button></div>
+      <input id="kNomeIn" maxlength="12" placeholder="Nome d${b.o} nenê" value="${b.nome.replace(/"/g,'')}" style="width:100%;font:600 18px Fredoka,system-ui,sans-serif;padding:12px;border-radius:16px;border:3px solid #ffd3e6;text-align:center;color:#5b3a57">
+      <button class="grande verde" id="mOk">Pronto! 💗</button>`,()=>{
+        const nm=($('#kNomeIn')?.value||'').trim().slice(0,12);if(nm)b.nome=nm;
+        K={bebe:b,n:{fome:70,sono:80,banho:90,brincar:60,carinho:70},sint:null,amor:0,t:Date.now(),dorme:0,nasc:Date.now()};
+        salvaK();abrirCasa();
+      });
+    const keep=()=>{const v=($('#kNomeIn')?.value||'').trim();if(v)b.nome=v};
+    $('#kOutro').onclick=()=>{keep();const nm=b.nome,g=b.g;b=bebeCasa();if(b.g!==g){b=Object.assign(b,generoDe(g))}if(g==='m'){b.laco=false;if(b.estilo==='chuquinhas')b.estilo='tufo'}b.nome=nm;som.pop();desenha()};
+    document.querySelectorAll('.gen [data-g]').forEach(el=>el.onclick=()=>{keep();Object.assign(b,generoDe(el.dataset.g));if(el.dataset.g==='m'){b.laco=false;if(b.estilo==='chuquinhas')b.estilo='tufo'}som.pop();desenha()});
+  };
+  desenha();
+  falar('Vamos escolher sua nenenzinha? Dá um nome bem bonito!');
+}
+function generoDe(g){return g==='f'?{g:'f',Ele:'Ela',ele:'ela',o:'a',nene:'nenenzinha'}:{g:'m',Ele:'Ele',ele:'ele',o:'o',nene:'nenenzinho'}}
+$('#bCasinha').addEventListener('click',abrirCasa);
+$('#kVoltar').addEventListener('click',()=>{som.pop();fecharCasa()});
+$('#kBebe').addEventListener('click',()=>{
+  if(!K)return;const c=centro($('#kBebe'));
+  if(K.dorme){falar('Silêncio, está dormindo.',{rate:.85,tom:1});return}
+  K.n.carinho=Math.min(100,K.n.carinho+4);KS.alegre=Date.now()+1500;som.risada();FX.burst(c.x,c.y-30,'coracao',4);kAnima('pula');renderK();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)salvaK()});
+addEventListener('pagehide',salvaK);
+
+FX.init();montarBercos();renderBercos();renderFila();renderTopo();renderInicio();
+requestAnimationFrame(laco);
+}
+</script>
+</body>
+</html>
